@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大王花秘境 · 金馬崙森林探索</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700;900&family=Playfair+Display:ital,wght@0,700;1,400&family=Noto+Sans+TC:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --crimson: #8B1A1A;
+  --deep-red: #5C0F0F;
+  --gold: #C9A84C;
+  --pale-gold: #E8D5A0;
+  --forest: #1A2E1A;
+  --moss: #2D4A2D;
+  --cream: #F5EDD8;
+  --dark: #061006;
+  --white: #FEFAF2;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { background:var(--dark); color:var(--cream); font-family:'Noto Sans TC',sans-serif; overflow-x:hidden; cursor:none; }
+
+/* ── CUSTOM CURSOR ── */
+#cursor {
+  position:fixed; width:18px; height:18px;
+  border:2px solid var(--gold); border-radius:50%;
+  pointer-events:none; z-index:9999;
+  transform:translate(-50%,-50%);
+  transition:transform 0.1s, width 0.2s, height 0.2s, background 0.2s;
+  mix-blend-mode:difference;
+}
+#cursor-dot {
+  position:fixed; width:5px; height:5px;
+  background:var(--gold); border-radius:50%;
+  pointer-events:none; z-index:9999;
+  transform:translate(-50%,-50%);
+}
+
+/* ── AUDIO CONTROLS ── */
+#audio-controls {
+  position:fixed; bottom:2rem; right:2rem; z-index:200;
+  display:flex; flex-direction:column; gap:0.6rem; align-items:flex-end;
+}
+.audio-btn {
+  background:rgba(0,0,0,0.7); border:1px solid rgba(201,168,76,0.4);
+  color:var(--gold); padding:0.6rem 1rem; font-size:0.75rem;
+  letter-spacing:0.05em; cursor:pointer; transition:all 0.3s;
+  backdrop-filter:blur(8px); white-space:nowrap;
+  font-family:'Noto Sans TC',sans-serif;
+}
+.audio-btn:hover { background:rgba(201,168,76,0.2); border-color:var(--gold); }
+.audio-btn.playing { border-color:#4cff4c; color:#4cff4c; }
+
+/* ── PARTICLE CANVAS ── */
+#particle-canvas {
+  position:fixed; inset:0; pointer-events:none; z-index:10;
+}
+
+/* ── NAV ── */
+nav {
+  position:fixed; top:0; left:0; right:0; z-index:100;
+  padding:1.2rem 3rem;
+  display:flex; align-items:center; justify-content:space-between;
+  background:linear-gradient(to bottom, rgba(6,16,6,0.9), transparent);
+  backdrop-filter:blur(6px);
+}
+.nav-logo { font-family:'Noto Serif TC',serif; font-size:1.1rem; font-weight:700; color:var(--gold); letter-spacing:0.15em; }
+.nav-links { display:flex; gap:2.5rem; }
+.nav-links a { color:var(--cream); text-decoration:none; font-size:0.85rem; font-weight:300; letter-spacing:0.1em; opacity:0.8; transition:opacity 0.3s, color 0.3s; }
+.nav-links a:hover { opacity:1; color:var(--gold); }
+
+/* ── HERO ── */
+.hero {
+  height:100vh; position:relative; overflow:hidden;
+  display:flex; align-items:center; justify-content:center;
+}
+
+/* REAL FOREST PHOTO - Unsplash free license */
+.hero-bg-img {
+  position:absolute; inset:0;
+  background-image: url('https://images.unsplash.com/photo-1448375240586-882707db888b?w=1920&q=80');
+  background-size:cover; background-position:center;
+  animation:slowZoom 25s ease-in-out infinite alternate;
+  filter:brightness(0.45) saturate(1.2);
+}
+@keyframes slowZoom {
+  from { transform:scale(1); }
+  to   { transform:scale(1.08); }
+}
+
+/* Fog layers */
+.fog-layer {
+  position:absolute; inset:0; z-index:2; pointer-events:none;
+}
+.fog-1 {
+  background: linear-gradient(to right,
+    rgba(10,30,10,0.5) 0%,
+    transparent 30%,
+    transparent 70%,
+    rgba(10,30,10,0.5) 100%);
+}
+.fog-2 {
+  background: radial-gradient(ellipse 120% 60% at 50% 100%, rgba(20,50,20,0.7) 0%, transparent 60%);
+}
+.fog-3 {
+  background: radial-gradient(ellipse 80% 50% at 50% 0%, rgba(6,16,6,0.8) 0%, transparent 60%);
+}
+/* Mist animation */
+.mist {
+  position:absolute; bottom:0; left:-10%; right:-10%; height:35%;
+  background:linear-gradient(to top, rgba(180,220,180,0.08), transparent);
+  animation:mistFloat 8s ease-in-out infinite alternate;
+  z-index:3;
+}
+@keyframes mistFloat {
+  from { transform:translateY(0) scaleX(1); opacity:0.6; }
+  to   { transform:translateY(-20px) scaleX(1.05); opacity:1; }
+}
+
+/* Light rays */
+.light-rays {
+  position:absolute; inset:0; z-index:2;
+  background: conic-gradient(from 200deg at 70% -5%,
+    transparent 0deg,
+    rgba(180,220,100,0.04) 3deg,
+    transparent 6deg,
+    rgba(180,220,100,0.03) 12deg,
+    transparent 15deg,
+    rgba(180,220,100,0.05) 22deg,
+    transparent 26deg);
+  animation:rayShimmer 12s ease-in-out infinite alternate;
+}
+@keyframes rayShimmer {
+  from { opacity:0.5; transform:rotate(-2deg); }
+  to   { opacity:1; transform:rotate(2deg); }
+}
+
+.hero-content {
+  position:relative; z-index:5; text-align:center;
+}
+
+.hero-eyebrow {
+  font-size:0.75rem; letter-spacing:0.4em;
+  color:var(--gold); text-transform:uppercase; margin-bottom:1.5rem;
+  opacity:0; animation:fadeUp 1s 0.3s ease both;
+}
+
+.hero-title {
+  font-family:'Noto Serif TC',serif;
+  font-size:clamp(3.5rem,9vw,7rem);
+  font-weight:900; line-height:1.05; color:var(--white);
+  text-shadow: 0 2px 20px rgba(0,0,0,0.8), 0 0 60px rgba(50,120,50,0.3);
+  margin-bottom:0.3rem;
+  opacity:0; animation:fadeUp 1.2s 0.5s ease both;
+}
+.hero-title span { color:var(--gold); font-style:italic; font-family:'Playfair Display',serif; }
+
+.hero-sub {
+  font-size:clamp(0.9rem,2vw,1.2rem); color:var(--pale-gold);
+  letter-spacing:0.3em; margin-bottom:3rem; font-weight:300;
+  opacity:0; animation:fadeUp 1s 0.8s ease both;
+}
+
+.hero-btns { display:flex; gap:1.2rem; justify-content:center; flex-wrap:wrap; opacity:0; animation:fadeUp 1s 1s ease both; }
+
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(30px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+
+.btn-primary {
+  padding:1rem 2.5rem; background:var(--crimson); color:var(--white);
+  border:none; font-family:'Noto Sans TC',sans-serif;
+  font-size:0.9rem; letter-spacing:0.15em; cursor:pointer; text-decoration:none;
+  transition:background 0.3s, transform 0.2s, box-shadow 0.3s;
+  display:inline-block; position:relative; overflow:hidden;
+}
+.btn-primary::before {
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(135deg, rgba(255,255,255,0.1), transparent);
+  transform:translateX(-100%); transition:transform 0.3s;
+}
+.btn-primary:hover::before { transform:translateX(0); }
+.btn-primary:hover { background:var(--deep-red); transform:translateY(-3px); box-shadow:0 8px 25px rgba(139,26,26,0.5); }
+
+.btn-outline {
+  padding:1rem 2.5rem; background:rgba(255,255,255,0.05);
+  color:var(--gold); border:1px solid var(--gold);
+  font-family:'Noto Sans TC',sans-serif; font-size:0.9rem;
+  letter-spacing:0.15em; cursor:pointer; text-decoration:none;
+  transition:all 0.3s; display:inline-block;
+  backdrop-filter:blur(4px);
+}
+.btn-outline:hover { background:var(--gold); color:var(--dark); transform:translateY(-3px); }
+
+/* Scroll indicator */
+.scroll-hint {
+  position:absolute; bottom:2.5rem; left:50%; transform:translateX(-50%);
+  display:flex; flex-direction:column; align-items:center; gap:0.5rem;
+  color:var(--gold); opacity:0.7; font-size:0.7rem; letter-spacing:0.2em; z-index:5;
+  animation:scrollBounce 2.5s ease-in-out infinite;
+}
+.scroll-line {
+  width:1px; height:40px;
+  background:linear-gradient(to bottom, var(--gold), transparent);
+  animation:scrollLine 2.5s ease-in-out infinite;
+}
+@keyframes scrollBounce {
+  0%,100% { transform:translateX(-50%) translateY(0); opacity:0.7; }
+  50%      { transform:translateX(-50%) translateY(10px); opacity:1; }
+}
+@keyframes scrollLine {
+  0%   { transform:scaleY(0); transform-origin:top; }
+  50%  { transform:scaleY(1); transform-origin:top; }
+  51%  { transform:scaleY(1); transform-origin:bottom; }
+  100% { transform:scaleY(0); transform-origin:bottom; }
+}
+
+/* ── SECTION ── */
+section { padding:7rem 3rem; }
+.section-label { font-size:0.7rem; letter-spacing:0.4em; color:var(--gold); text-transform:uppercase; margin-bottom:1rem; }
+.section-title { font-family:'Noto Serif TC',serif; font-size:clamp(2rem,4vw,3rem); font-weight:700; color:var(--white); margin-bottom:1.5rem; line-height:1.2; }
+.divider { width:60px; height:2px; background:linear-gradient(to right,var(--gold),transparent); margin:1.5rem 0; }
+
+/* ── ABOUT (with second forest photo) ── */
+.about-section {
+  position:relative; overflow:hidden;
+}
+.about-section::before {
+  content:'';
+  position:absolute; inset:0;
+  background-image: url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1920&q=80');
+  background-size:cover; background-position:center 30%;
+  filter:brightness(0.12) saturate(1.4);
+}
+.about-section::after {
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(to bottom, var(--dark), rgba(6,16,6,0.4), var(--dark));
+}
+.about-inner { position:relative; z-index:2; display:grid; grid-template-columns:1fr 1fr; gap:5rem; max-width:1200px; margin:0 auto; align-items:center; }
+
+/* Flower ring with real photo */
+.flower-ring {
+  width:380px; height:380px; border-radius:50%;
+  overflow:hidden; position:relative;
+  box-shadow: 0 0 0 3px rgba(201,168,76,0.2), 0 0 80px rgba(139,26,26,0.4), 0 0 160px rgba(139,26,26,0.15);
+  animation:floatRing 6s ease-in-out infinite;
+}
+@keyframes floatRing {
+  0%,100% { transform:translateY(0); }
+  50%      { transform:translateY(-12px); }
+}
+.flower-ring img {
+  width:100%; height:100%; object-fit:cover;
+  transition:transform 8s ease;
+}
+.flower-ring:hover img { transform:scale(1.08); }
+.flower-ring-overlay {
+  position:absolute; inset:0; border-radius:50%;
+  background:radial-gradient(circle at 50% 50%, transparent 50%, rgba(6,16,6,0.5) 100%);
+}
+.flower-ring-border {
+  position:absolute; inset:-3px; border-radius:50%;
+  border:1px dashed rgba(201,168,76,0.3);
+  animation:slowRotate 30s linear infinite;
+}
+.flower-ring-border2 {
+  position:absolute; inset:-12px; border-radius:50%;
+  border:1px dashed rgba(201,168,76,0.15);
+  animation:slowRotate 50s linear infinite reverse;
+}
+@keyframes slowRotate { to { transform:rotate(360deg); } }
+
+.stats-grid { display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; margin-top:3rem; }
+.stat-card {
+  background:rgba(255,255,255,0.04); border:1px solid rgba(201,168,76,0.15);
+  padding:1.5rem; transition:all 0.4s; position:relative; overflow:hidden;
+}
+.stat-card::before {
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(135deg,rgba(201,168,76,0.1),transparent);
+  opacity:0; transition:opacity 0.4s;
+}
+.stat-card:hover::before { opacity:1; }
+.stat-card:hover { border-color:rgba(201,168,76,0.5); transform:translateY(-3px); }
+.stat-num { font-family:'Playfair Display',serif; font-size:2.5rem; color:var(--gold); font-weight:700; line-height:1; }
+.stat-label { font-size:0.8rem; color:var(--cream); opacity:0.7; margin-top:0.4rem; letter-spacing:0.05em; }
+
+.about-text p { font-size:1rem; line-height:1.9; color:var(--cream); opacity:0.85; margin-bottom:1.2rem; font-weight:300; }
+
+/* ── PARALLAX FOREST DIVIDER ── */
+.forest-divider {
+  height:50vh; position:relative; overflow:hidden;
+}
+.forest-divider-bg {
+  position:absolute; inset:-20%; 
+  background-image:url('https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=1920&q=80');
+  background-size:cover; background-position:center;
+  filter:brightness(0.35) saturate(1.3);
+  animation:parallaxScroll linear both;
+  animation-timeline:scroll();
+}
+.forest-divider-text {
+  position:absolute; inset:0; z-index:2;
+  display:flex; align-items:center; justify-content:center;
+  flex-direction:column; gap:1rem;
+  background:linear-gradient(to bottom, rgba(6,16,6,0.5), rgba(6,16,6,0.3), rgba(6,16,6,0.5));
+}
+.forest-quote {
+  font-family:'Noto Serif TC',serif;
+  font-size:clamp(1.5rem,4vw,2.8rem);
+  color:var(--white); text-align:center;
+  text-shadow:0 2px 20px rgba(0,0,0,0.8);
+  line-height:1.4;
+}
+.forest-quote span { color:var(--gold); }
+.leaf-decor { font-size:2.5rem; opacity:0.7; }
+
+/* ── PACKAGES ── */
+.packages-section {
+  position:relative; overflow:hidden;
+}
+.packages-section::before {
+  content:''; position:absolute; inset:0;
+  background-image:url('https://images.unsplash.com/photo-1448375240586-882707db888b?w=1920&q=80');
+  background-size:cover; background-position:center 60%;
+  filter:brightness(0.08) saturate(1.2);
+}
+.packages-section::after {
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(to bottom, var(--dark) 0%, transparent 20%, transparent 80%, var(--dark) 100%);
+}
+.packages-inner { position:relative; z-index:2; }
+
+.packages-header { text-align:center; max-width:600px; margin:0 auto 4rem; }
+.packages-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:2rem; max-width:1100px; margin:0 auto; }
+
+.pkg-card {
+  background:rgba(6,16,6,0.85); border:1px solid rgba(201,168,76,0.15);
+  padding:2.5rem 2rem; position:relative;
+  transition:transform 0.4s, border-color 0.4s, box-shadow 0.4s;
+  backdrop-filter:blur(10px);
+}
+.pkg-card:hover { transform:translateY(-8px); border-color:rgba(201,168,76,0.6); box-shadow:0 25px 60px rgba(0,0,0,0.6), 0 0 30px rgba(201,168,76,0.1); }
+.pkg-card.featured { border-color:var(--gold); background:rgba(6,16,6,0.9); }
+.pkg-badge { position:absolute; top:-1px; right:2rem; background:var(--gold); color:var(--dark); font-size:0.65rem; letter-spacing:0.1em; padding:0.3rem 0.8rem; font-weight:700; }
+.pkg-icon { font-size:2.5rem; margin-bottom:1.2rem; }
+.pkg-name { font-family:'Noto Serif TC',serif; font-size:1.3rem; font-weight:700; color:var(--white); margin-bottom:0.5rem; }
+.pkg-duration { font-size:0.75rem; color:var(--gold); letter-spacing:0.1em; margin-bottom:1.2rem; }
+.pkg-price { font-family:'Playfair Display',serif; font-size:2rem; color:var(--gold); margin-bottom:1.5rem; }
+.pkg-price span { font-size:0.9rem; opacity:0.7; }
+.pkg-features { list-style:none; }
+.pkg-features li { font-size:0.85rem; color:var(--cream); opacity:0.8; padding:0.5rem 0; border-bottom:1px solid rgba(255,255,255,0.06); display:flex; align-items:center; gap:0.6rem; }
+.pkg-features li::before { content:'✦'; color:var(--gold); font-size:0.6rem; flex-shrink:0; }
+
+/* ── PHOTO GALLERY ── */
+.gallery-section { position:relative; padding:5rem 0; overflow:hidden; }
+.gallery-label { text-align:center; margin-bottom:2rem; }
+.gallery-scroll {
+  display:flex; gap:1rem; overflow:hidden;
+  padding:0 3rem;
+}
+.gallery-track {
+  display:flex; gap:1rem;
+  animation:galleryScroll 30s linear infinite;
+}
+.gallery-track:hover { animation-play-state:paused; }
+@keyframes galleryScroll {
+  from { transform:translateX(0); }
+  to   { transform:translateX(-50%); }
+}
+.gallery-item {
+  width:280px; height:200px; flex-shrink:0;
+  overflow:hidden; position:relative;
+  border:1px solid rgba(201,168,76,0.15);
+}
+.gallery-item img {
+  width:100%; height:100%; object-fit:cover;
+  transition:transform 0.6s, filter 0.6s;
+  filter:saturate(0.8);
+}
+.gallery-item:hover img { transform:scale(1.08); filter:saturate(1.2); }
+.gallery-caption {
+  position:absolute; bottom:0; left:0; right:0;
+  background:linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+  padding:1.5rem 1rem 0.8rem;
+  font-size:0.75rem; color:var(--gold); letter-spacing:0.1em;
+  transform:translateY(100%); transition:transform 0.3s;
+}
+.gallery-item:hover .gallery-caption { transform:translateY(0); }
+
+/* ── TIMELINE ── */
+.timeline-section { max-width:900px; margin:0 auto; }
+.timeline { position:relative; margin-top:3rem; }
+.timeline::before { content:''; position:absolute; left:2rem; top:0; bottom:0; width:1px; background:linear-gradient(to bottom, transparent, var(--gold), transparent); }
+.timeline-item { display:flex; gap:2.5rem; margin-bottom:2.5rem; position:relative; }
+.timeline-dot { width:4rem; flex-shrink:0; display:flex; align-items:flex-start; justify-content:center; padding-top:0.3rem; }
+.timeline-dot-inner { width:1rem; height:1rem; border-radius:50%; background:var(--gold); box-shadow:0 0 15px rgba(201,168,76,0.8); flex-shrink:0; }
+.timeline-body { flex:1; background:rgba(255,255,255,0.03); border:1px solid rgba(201,168,76,0.1); padding:1.5rem; transition:all 0.3s; }
+.timeline-body:hover { background:rgba(255,255,255,0.06); border-color:rgba(201,168,76,0.3); }
+.timeline-time { font-size:0.7rem; letter-spacing:0.2em; color:var(--gold); margin-bottom:0.5rem; }
+.timeline-event { font-family:'Noto Serif TC',serif; font-size:1.1rem; font-weight:700; color:var(--white); margin-bottom:0.4rem; }
+.timeline-desc { font-size:0.85rem; color:var(--cream); opacity:0.7; line-height:1.7; }
+
+/* ── WHY ── */
+.why-section { position:relative; overflow:hidden; }
+.why-section::before {
+  content:''; position:absolute; inset:0;
+  background-image:url('https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=1920&q=80');
+  background-size:cover; background-position:center;
+  filter:brightness(0.1) saturate(1.3);
+}
+.why-inner { position:relative; z-index:2; }
+.why-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:2rem; max-width:1100px; margin:3rem auto 0; }
+.why-card { padding:2rem; border-left:2px solid var(--crimson); background:rgba(6,16,6,0.7); transition:all 0.3s; backdrop-filter:blur(8px); }
+.why-card:hover { background:rgba(139,26,26,0.2); border-color:var(--gold); transform:translateX(5px); }
+.why-icon { font-size:2rem; margin-bottom:1rem; }
+.why-title { font-family:'Noto Serif TC',serif; font-size:1.1rem; font-weight:700; color:var(--white); margin-bottom:0.8rem; }
+.why-text { font-size:0.85rem; color:var(--cream); opacity:0.75; line-height:1.8; }
+
+/* ── CTA ── */
+.cta-section {
+  text-align:center; position:relative; overflow:hidden; padding:9rem 3rem;
+}
+.cta-bg {
+  position:absolute; inset:0;
+  background-image:url('https://images.unsplash.com/photo-1448375240586-882707db888b?w=1920&q=80');
+  background-size:cover; background-position:center top;
+  filter:brightness(0.25) saturate(1.3);
+  animation:slowZoom 20s ease-in-out infinite alternate;
+}
+.cta-overlay {
+  position:absolute; inset:0;
+  background:radial-gradient(ellipse 80% 80% at 50% 50%, rgba(139,26,26,0.3), transparent 70%),
+             linear-gradient(to bottom, var(--dark), rgba(6,16,6,0.5), var(--dark));
+}
+.cta-inner { position:relative; z-index:2; }
+.cta-section .section-title { font-size:clamp(2.5rem,5vw,4rem); margin-bottom:1.5rem; }
+.cta-section p { font-size:1.05rem; color:var(--cream); opacity:0.8; max-width:500px; margin:0 auto 3rem; line-height:1.8; }
+.contact-row { display:flex; gap:2rem; justify-content:center; flex-wrap:wrap; margin-top:2rem; }
+.contact-item { display:flex; align-items:center; gap:0.8rem; color:var(--pale-gold); font-size:0.9rem; }
+.contact-icon { width:2.5rem; height:2.5rem; background:rgba(201,168,76,0.15); border:1px solid rgba(201,168,76,0.3); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1rem; }
+
+/* ── FOOTER ── */
+footer {
+  background:rgba(0,0,0,0.7); padding:2.5rem 3rem; text-align:center;
+  border-top:1px solid rgba(201,168,76,0.1);
+  font-size:0.8rem; color:var(--cream); opacity:0.5; letter-spacing:0.05em;
+  position:relative; z-index:2;
+}
+
+/* ── REVEAL ANIMATION ── */
+.reveal {
+  opacity:0; transform:translateY(40px);
+  transition:opacity 0.8s ease, transform 0.8s ease;
+}
+.reveal.visible { opacity:1; transform:translateY(0); }
+
+/* ── RESPONSIVE ── */
+@media(max-width:768px){
+  nav { padding:1rem 1.5rem; }
+  .nav-links { display:none; }
+  section { padding:4rem 1.5rem; }
+  .about-inner { grid-template-columns:1fr; gap:3rem; }
+  .flower-ring { width:280px; height:280px; }
+  .packages-grid { grid-template-columns:1fr; }
+  .why-grid { grid-template-columns:1fr; }
+  #audio-controls { bottom:1rem; right:1rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div id="cursor"></div>
+<div id="cursor-dot"></div>
+
+<!-- PARTICLE CANVAS -->
+<canvas id="particle-canvas"></canvas>
+
+<!-- AUDIO CONTROLS -->
+<div id="audio-controls">
+  <button class="audio-btn" id="btn-music" onclick="toggleMusic()">🎵 抒情音樂 OFF</button>
+  <button class="audio-btn" id="btn-birds" onclick="toggleBirds()">🐦 鳥鳴聲 OFF</button>
+  <button class="audio-btn" id="btn-insects" onclick="toggleInsects()">🦗 蟲鳴聲 OFF</button>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">大王花秘境</div>
+  <div class="nav-links">
+    <a href="#about">關於</a>
+    <a href="#packages">套餐</a>
+    <a href="#gallery">相册</a>
+    <a href="#contact">預訂</a>
+  </div>
+</nav>
+
+<!-- ── HERO ── -->
+<section class="hero">
+  <div class="hero-bg-img"></div>
+  <div class="fog-layer fog-1"></div>
+  <div class="fog-layer fog-2"></div>
+  <div class="fog-layer fog-3"></div>
+  <div class="light-rays"></div>
+  <div class="mist"></div>
+
+  <div class="hero-content">
+    <div class="hero-eyebrow">金馬崙高原 · 熱帶雨林深處</div>
+    <h1 class="hero-title">世界最大的花<br><span>大 王 花</span></h1>
+    <p class="hero-sub">Cameron Highlands · Rafflesia Forest Tour</p>
+    <div class="hero-btns">
+      <a href="#contact" class="btn-primary">立即預訂</a>
+      <a href="#packages" class="btn-outline">查看套餐</a>
+    </div>
+  </div>
+
+  <div class="scroll-hint">
+    <span>探索森林</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ── ABOUT ── -->
+<section id="about" class="about-section">
+  <div class="about-inner reveal">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:1.5rem;">
+      <div class="flower-ring" style="position:relative;">
+        <!-- Real Rafflesia photo from Unsplash -->
+        <img src="https://images.unsplash.com/photo-1512850183-6d7990f42385?w=600&q=80"
+             onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1448375240586-882707db888b?w=600&q=80'"
+             alt="熱帶雨林" loading="lazy"/>
+        <div class="flower-ring-overlay"></div>
+        <div class="flower-ring-border"></div>
+        <div class="flower-ring-border2"></div>
+      </div>
+      <div class="stats-grid" style="width:380px;">
+        <div class="stat-card reveal"><div class="stat-num">1m+</div><div class="stat-label">花朵直徑最大可達1米</div></div>
+        <div class="stat-card reveal"><div class="stat-num">7天</div><div class="stat-label">盛開期只有短短7天</div></div>
+        <div class="stat-card reveal"><div class="stat-num">10kg</div><div class="stat-label">花朵重達10公斤</div></div>
+        <div class="stat-card reveal"><div class="stat-num">稀世</div><div class="stat-label">地球最大的單生花朵</div></div>
+      </div>
+    </div>
+
+    <div class="about-text">
+      <div class="section-label">關於大王花</div>
+      <h2 class="section-title">大自然最壯麗<br>的奇跡</h2>
+      <div class="divider"></div>
+      <p>大王花（Rafflesia）是地球上最大的單生花朵，生長於馬來西亞熱帶雨林深處，直徑可達一公尺以上，重達十公斤，是令人嘆為觀止的自然奇觀。</p>
+      <p>它沒有葉、莖、根，完全寄生在藤蔓上生長。含苞期長達9個月，盛開後僅維持短短5至7天便凋謝。每一次目睹它的開放，都是與大自然的珍貴約定。</p>
+      <p>我們的專業本地導遊將帶你深入金馬崙原始森林，全程中文講解，安全舒適，讓你留下一生難忘的記憶。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOREST DIVIDER ── -->
+<div class="forest-divider">
+  <div class="forest-divider-bg"></div>
+  <div class="forest-divider-text">
+    <span class="leaf-decor">🌿</span>
+    <div class="forest-quote">
+      花開有時，<span>錯過了就要等下一朵</span>
+    </div>
+    <span class="leaf-decor">🌺</span>
+  </div>
+</div>
+
+<!-- ── PACKAGES ── -->
+<section id="packages" class="packages-section">
+  <div class="packages-inner">
+    <div class="packages-header reveal">
+      <div class="section-label">行程套餐</div>
+      <h2 class="section-title">選擇你的探索方式</h2>
+      <p style="color:var(--cream);opacity:0.7;font-size:0.9rem;line-height:1.8;margin-top:1rem;">每個套餐均包含中文導覽、安全裝備及接送服務</p>
+    </div>
+
+    <div class="packages-grid">
+      <div class="pkg-card reveal">
+        <div class="pkg-icon">🌿</div>
+        <div class="pkg-name">基本探索團</div>
+        <div class="pkg-duration">⏱ 半日 · 約 4 小時</div>
+        <div class="pkg-price">RM 88 <span>/ 人</span></div>
+        <ul class="pkg-features">
+          <li>市區接送服務</li><li>中文專業導覽</li><li>森林健行</li>
+          <li>大王花觀賞</li><li>專業攝影指導</li><li>水分補給</li>
+        </ul>
+      </div>
+      <div class="pkg-card featured reveal">
+        <div class="pkg-badge">最受歡迎</div>
+        <div class="pkg-icon">🌺</div>
+        <div class="pkg-name">全日精華團</div>
+        <div class="pkg-duration">⏱ 全日 · 約 8 小時</div>
+        <div class="pkg-price">RM 168 <span>/ 人</span></div>
+        <ul class="pkg-features">
+          <li>酒店門口接送</li><li>資深中文導覽員</li><li>大王花森林探索</li>
+          <li>茶園參觀體驗</li><li>草莓農場採摘</li><li>午餐 + 下午茶</li><li>專業相片服務</li>
+        </ul>
+      </div>
+      <div class="pkg-card reveal">
+        <div class="pkg-icon">👑</div>
+        <div class="pkg-name">私人定制團</div>
+        <div class="pkg-duration">⏱ 靈活安排 · 4–8 人</div>
+        <div class="pkg-price">RM 680 <span>/ 團</span></div>
+        <ul class="pkg-features">
+          <li>豪華車輛接送</li><li>專屬導覽員全程陪同</li><li>自訂行程路線</li>
+          <li>私人餐廳預訂</li><li>精美紀念品</li><li>大王花觀賞證書</li><li>24小時客服</li>
+        </ul>
+      </div>
+    </div>
+
+    <p style="text-align:center;margin-top:2.5rem;color:var(--gold);font-size:0.8rem;letter-spacing:0.1em;opacity:0.8;position:relative;z-index:2;">
+      ⚠ 大王花開花期有限，建議提前 3 天預訂 · 如遇無花情況可全額退款或改期
+    </p>
+  </div>
+</section>
+
+<!-- ── GALLERY ── -->
+<section id="gallery" class="gallery-section">
+  <div class="gallery-label reveal">
+    <div class="section-label">森林影像</div>
+    <h2 class="section-title" style="text-align:center;">金馬崙的真實樣貌</h2>
+  </div>
+  <div class="gallery-scroll">
+    <div class="gallery-track" id="gallery-track">
+      <!-- Real Unsplash free photos - tropical forest, tea, nature -->
+      <div class="gallery-item">
+        <img src="https://images.unsplash.com/photo-1448375240586-882707db888b?w=600&q=80" alt="熱帶雨林" loading="lazy"/>
+        <div class="gallery-caption">熱帶雨林深處</div>
+      </div>
+      <div class="gallery-item">
+        <img src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=600&q=80" alt="森林光線" loading="lazy"/>
+        <div class="gallery-caption">晨光穿透林間</div>
+      </div>
+      <div class="gallery-item">
+        <img src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=600&q=80" alt="綠葉" loading="lazy"/>
+        <div class="gallery-caption">蒼翠的植被</div>
+      </div>
+      <div class="gallery-item">
+        <img src="https://images.unsplash.com/photo-1501854140801-50d01698950b?w=600&q=80" alt="山林" loading="lazy"/>
+        <div class="gallery-caption">金馬崙山林</div>
+      </div>
+      <div class="gallery-item">
+        <img src="https://images.unsplash.com/photo-1542601906897-d0e92df6d4eb?w=600&q=80" alt="熱帶葉子" loading="lazy"/>
+        <div class="gallery-caption">熱帶植物</div>
+      </div>
+      <div class="gallery-item">
+        <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&q=80" alt="山脈" loading="lazy"/>
+        <div class="gallery-caption">高原晨霧</div>
+      </div>
+      <div class="gallery-item">
+        <img src="https://images.unsplash.com/photo-1581578731548-c64695cc6952?w=600&q=80" alt="雨林" loading="lazy"/>
+        <div class="gallery-caption">雨林探索</div>
+      </div>
+      <!-- Duplicate for infinite scroll -->
+      <div class="gallery-item">
+        <img src="https://images.unsplash.com/photo-1448375240586-882707db888b?w=600&q=80" alt="熱帶雨林" loading="lazy"/>
+        <div class="gallery-caption">熱帶雨林深處</div>
+      </div>
+      <div class="gallery-item">
+        <img src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=600&q=80" alt="森林光線" loading="lazy"/>
+        <div class="gallery-caption">晨光穿透林間</div>
+      </div>
+      <div class="gallery-item">
+        <img src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=600&q=80" alt="綠葉" loading="lazy"/>
+        <div class="gallery-caption">蒼翠的植被</div>
+      </div>
+      <div class="gallery-item">
+        <img src="https://images.unsplash.com/photo-1501854140801-50d01698950b?w=600&q=80" alt="山林" loading="lazy"/>
+        <div class="gallery-caption">金馬崙山林</div>
+      </div>
+      <div class="gallery-item">
+        <img src="https://images.unsplash.com/photo-1542601906897-d0e92df6d4eb?w=600&q=80" alt="熱帶葉子" loading="lazy"/>
+        <div class="gallery-caption">熱帶植物</div>
+      </div>
+      <div class="gallery-item">
+        <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&q=80" alt="山脈" loading="lazy"/>
+        <div class="gallery-caption">高原晨霧</div>
+      </div>
+      <div class="gallery-item">
+        <img src="https://images.unsplash.com/photo-1581578731548-c64695cc6952?w=600&q=80" alt="雨林" loading="lazy"/>
+        <div class="gallery-caption">雨林探索</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── ITINERARY ── -->
+<section id="itinerary" style="padding:7rem 3rem;">
+  <div class="timeline-section">
+    <div class="section-label reveal">全日行程示例</div>
+    <h2 class="section-title reveal">一天的森林之旅</h2>
+    <div class="divider reveal"></div>
+    <div class="timeline">
+      <div class="timeline-item reveal">
+        <div class="timeline-dot"><div class="timeline-dot-inner"></div></div>
+        <div class="timeline-body"><div class="timeline-time">08:00 AM</div><div class="timeline-event">🚐 集合出發</div><div class="timeline-desc">酒店門口接送，導遊簡介行程及注意事項，全程中文服務</div></div>
+      </div>
+      <div class="timeline-item reveal">
+        <div class="timeline-dot"><div class="timeline-dot-inner"></div></div>
+        <div class="timeline-body"><div class="timeline-time">09:00 AM</div><div class="timeline-event">🌲 進入原始森林</div><div class="timeline-desc">導遊帶領進入雨林，介紹熱帶植物生態，沿途觀察各種珍稀生物</div></div>
+      </div>
+      <div class="timeline-item reveal">
+        <div class="timeline-dot"><div class="timeline-dot-inner"></div></div>
+        <div class="timeline-body"><div class="timeline-time">10:00 AM</div><div class="timeline-event">🌺 大王花觀賞 + 拍攝</div><div class="timeline-desc">抵達大王花觀賞點，詳細講解生態知識，充足拍照時間，導遊協助拍攝紀念照</div></div>
+      </div>
+      <div class="timeline-item reveal">
+        <div class="timeline-dot"><div class="timeline-dot-inner"></div></div>
+        <div class="timeline-body"><div class="timeline-time">12:30 PM</div><div class="timeline-event">🍵 茶園午餐</div><div class="timeline-desc">前往金馬崙著名茶園，欣賞連綿茶山，品嚐正宗英式下午茶及地道美食</div></div>
+      </div>
+      <div class="timeline-item reveal">
+        <div class="timeline-dot"><div class="timeline-dot-inner"></div></div>
+        <div class="timeline-body"><div class="timeline-time">03:00 PM</div><div class="timeline-event">🍓 草莓農場 + 購物</div><div class="timeline-desc">採摘新鮮草莓，選購特色農產品和手信，4時許送返住宿</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── WHY ── -->
+<section class="why-section" style="padding:7rem 3rem;">
+  <div class="why-inner">
+    <div style="text-align:center;max-width:600px;margin:0 auto 3rem;" class="reveal">
+      <div class="section-label">為什麼選擇我們</div>
+      <h2 class="section-title">專為華人旅客打造的體驗</h2>
+    </div>
+    <div class="why-grid">
+      <div class="why-card reveal"><div class="why-icon">🗣️</div><div class="why-title">全程中文服務</div><div class="why-text">普通話 / 廣東話 / 福建話全程講解，不用擔心語言障礙，輕鬆理解每個生態知識。</div></div>
+      <div class="why-card reveal"><div class="why-icon">📍</div><div class="why-title">即時花況通報</div><div class="why-text">與多個花點保持聯繫，每日更新開花資訊，確保你有最高機率親眼看到大王花。</div></div>
+      <div class="why-card reveal"><div class="why-icon">🛡️</div><div class="why-title">靈活退款保障</div><div class="why-text">如當日無花可觀賞，可獲全額退款或無條件改期，讓你的旅程零風險零遺憾。</div></div>
+      <div class="why-card reveal"><div class="why-icon">📸</div><div class="why-title">專業拍攝協助</div><div class="why-text">導遊熟悉最佳拍攝角度，協助你拍出令朋友羨慕的森林大片，小紅書必火！</div></div>
+      <div class="why-card reveal"><div class="why-icon">🚐</div><div class="why-title">門到門接送</div><div class="why-text">從你的住宿直接接送，全程舒適安全，無需自行駕車或尋找交通。</div></div>
+      <div class="why-card reveal"><div class="why-icon">💚</div><div class="why-title">生態保育承諾</div><div class="why-text">嚴格遵守森林保護規範，每團人數有限，讓大王花與森林永續共存。</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CTA ── -->
+<section id="contact" class="cta-section">
+  <div class="cta-bg"></div>
+  <div class="cta-overlay"></div>
+  <div class="cta-inner">
+    <div class="section-label">立即預訂</div>
+    <h2 class="section-title">與大王花的相遇<br>只有7天</h2>
+    <p>花開有時，錯過了就要等下一朵。立即聯絡我們，確保你不會留下遺憾。</p>
+    <div class="hero-btns">
+      <a href="https://wa.me/60176541400" class="btn-primary">📱 WhatsApp 預訂</a>
+      <a href="weixin://dl/chat?username=alex_choo96" class="btn-outline">💬 微信詢問</a>
+    </div>
+    <div class="contact-row" style="margin-top:3rem;">
+      <div class="contact-item"><div class="contact-icon">📞</div><span>+60 17-654 1400</span></div>
+      <div class="contact-item"><div class="contact-icon">💬</div><span>微信 WeChat: alex_choo96</span></div>
+      <div class="contact-item"><div class="contact-icon">📧</div><span>（電郵待更新）</span></div>
+      <div class="contact-item"><div class="contact-icon">📍</div><span>金馬崙高原，彭亨州</span></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>大王花秘境 · 金馬崙森林探索 · Cameron Highlands Rafflesia Tour</p>
+  <p style="margin-top:0.8rem;font-size:0.7rem;">© 2025 大王花秘境 · All Rights Reserved · 小紅書 / 抖音 / Instagram 帳號即將開設</p>
+  <p style="margin-top:0.5rem;font-size:0.65rem;opacity:0.5;">背景圖片來源：Unsplash (Free License) · 音效來源：Web Audio API 合成</p>
+</footer>
+
+<script>
+/* ── CURSOR ── */
+const cursor = document.getElementById('cursor');
+const cursorDot = document.getElementById('cursor-dot');
+let mouseX=0, mouseY=0, dotX=0, dotY=0;
+document.addEventListener('mousemove', e => {
+  mouseX = e.clientX; mouseY = e.clientY;
+  cursorDot.style.left = mouseX + 'px';
+  cursorDot.style.top  = mouseY + 'px';
+});
+function animCursor(){
+  dotX += (mouseX - dotX) * 0.15;
+  dotY += (mouseY - dotY) * 0.15;
+  cursor.style.left = dotX + 'px';
+  cursor.style.top  = dotY + 'px';
+  requestAnimationFrame(animCursor);
+}
+animCursor();
+document.querySelectorAll('a, button').forEach(el => {
+  el.addEventListener('mouseenter', () => { cursor.style.width='30px'; cursor.style.height='30px'; cursor.style.background='rgba(201,168,76,0.2)'; });
+  el.addEventListener('mouseleave', () => { cursor.style.width='18px'; cursor.style.height='18px'; cursor.style.background=''; });
+});
+
+/* ── PARTICLES (fireflies + leaves) ── */
+const canvas = document.getElementById('particle-canvas');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+window.addEventListener('resize', () => { canvas.width=window.innerWidth; canvas.height=window.innerHeight; });
+
+const particles = [];
+const FIREFLY_COUNT = 55;
+const LEAF_COUNT = 12;
+
+// Fireflies
+for(let i=0; i<FIREFLY_COUNT; i++){
+  particles.push({
+    type:'firefly',
+    x: Math.random()*canvas.width,
+    y: Math.random()*canvas.height,
+    size: Math.random()*2.5+1,
+    speedX: (Math.random()-0.5)*0.6,
+    speedY: (Math.random()-0.5)*0.6,
+    opacity: Math.random(),
+    opacityDir: Math.random()>0.5 ? 1 : -1,
+    opacitySpeed: Math.random()*0.015+0.005,
+    hue: 80+Math.random()*40, // green-yellow
+    life: Math.random()*Math.PI*2,
+  });
+}
+
+// Leaf particles
+for(let i=0; i<LEAF_COUNT; i++){
+  particles.push({
+    type:'leaf',
+    x: Math.random()*canvas.width,
+    y: -50-Math.random()*400,
+    size: Math.random()*6+4,
+    speedX: (Math.random()-0.5)*0.8,
+    speedY: Math.random()*0.5+0.3,
+    rotation: Math.random()*Math.PI*2,
+    rotSpeed: (Math.random()-0.5)*0.03,
+    opacity: Math.random()*0.4+0.1,
+    sway: Math.random()*2,
+    swaySpeed: Math.random()*0.02+0.005,
+    swayAngle: Math.random()*Math.PI*2,
+  });
+}
+
+function drawLeaf(p) {
+  ctx.save();
+  ctx.translate(p.x, p.y);
+  ctx.rotate(p.rotation);
+  ctx.globalAlpha = p.opacity;
+  ctx.fillStyle = `hsl(${100+Math.random()*30}, 60%, 30%)`;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, p.size, p.size*2, 0, 0, Math.PI*2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function animateParticles() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  particles.forEach(p => {
+    if(p.type === 'firefly') {
+      p.life += 0.02;
+      p.x += p.speedX + Math.sin(p.life*0.7)*0.4;
+      p.y += p.speedY + Math.cos(p.life*0.5)*0.3;
+      p.opacity += p.opacityDir * p.opacitySpeed;
+      if(p.opacity >= 1 || p.opacity <= 0) p.opacityDir *= -1;
+      if(p.x < 0) p.x = canvas.width;
+      if(p.x > canvas.width) p.x = 0;
+      if(p.y < 0) p.y = canvas.height;
+      if(p.y > canvas.height) p.y = 0;
+      // Glow
+      const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size*4);
+      grad.addColorStop(0, `hsla(${p.hue}, 100%, 80%, ${p.opacity})`);
+      grad.addColorStop(1, `hsla(${p.hue}, 100%, 60%, 0)`);
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size*4, 0, Math.PI*2);
+      ctx.fillStyle = grad;
+      ctx.fill();
+      // Core
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI*2);
+      ctx.fillStyle = `hsla(${p.hue}, 100%, 90%, ${p.opacity*0.9})`;
+      ctx.fill();
+    } else {
+      p.swayAngle += p.swaySpeed;
+      p.x += p.speedX + Math.sin(p.swayAngle)*p.sway*0.1;
+      p.y += p.speedY;
+      p.rotation += p.rotSpeed;
+      if(p.y > canvas.height + 60) {
+        p.y = -60; p.x = Math.random()*canvas.width;
+      }
+      drawLeaf(p);
+    }
+  });
+  requestAnimationFrame(animateParticles);
+}
+animateParticles();
+
+/* ── WEB AUDIO - BIRD & INSECT SOUNDS ── */
+let audioCtx = null;
+let birdNodes = []; let insectNodes = []; let musicNodes = [];
+let birdOn = false; let insectOn = false; let musicOn = false;
+
+function getAudioCtx() {
+  if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+
+// Bird chirp synthesizer
+function createBirdSound() {
+  const ctx = getAudioCtx();
+  const nodes = [];
+
+  function chirp(delay) {
+    const timeout = setTimeout(() => {
+      if(!birdOn) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const now = ctx.currentTime;
+
+      // Random bird frequency range
+      const baseFreq = 1200 + Math.random()*1800;
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(baseFreq, now);
+      osc.frequency.exponentialRampToValueAtTime(baseFreq * (0.7 + Math.random()*0.6), now + 0.15);
+      osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.3, now + 0.3);
+
+      gain.gain.setValueAtTime(0, now);
+      gain.gain.linearRampToValueAtTime(0.06 + Math.random()*0.04, now + 0.05);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.5);
+
+      // Schedule next chirp
+      const next = 800 + Math.random()*3000;
+      chirp(next);
+    }, delay);
+    nodes.push(timeout);
+  }
+
+  // Multiple birds
+  for(let i=0; i<4; i++) chirp(Math.random()*2000);
+  return nodes;
+}
+
+// Insect/cricket sound synthesizer
+function createInsectSound() {
+  const ctx = getAudioCtx();
+  const masterGain = ctx.createGain();
+  const filter = ctx.createBiquadFilter();
+  masterGain.gain.value = 0.04;
+  filter.type = 'bandpass';
+  filter.frequency.value = 4000;
+  filter.Q.value = 2;
+  masterGain.connect(filter);
+  filter.connect(ctx.destination);
+
+  const nodes = [];
+
+  function cricket(delay) {
+    const timeout = setTimeout(() => {
+      if(!insectOn) return;
+      const bufferSize = ctx.sampleRate * 0.12;
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      const freq = 3000 + Math.random()*2000;
+
+      for(let i=0; i<bufferSize; i++){
+        const t = i / ctx.sampleRate;
+        // Amplitude envelope
+        const env = Math.exp(-t*25) * (1-Math.exp(-t*200));
+        data[i] = Math.sin(2*Math.PI*freq*t) * env * (Math.random()*0.3+0.7);
+      }
+
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+      const g = ctx.createGain();
+      g.gain.value = 0.3 + Math.random()*0.4;
+      source.connect(g);
+      g.connect(masterGain);
+      source.start(ctx.currentTime);
+
+      cricket(50 + Math.random()*80);
+    }, delay);
+    nodes.push(timeout);
+  }
+
+  for(let i=0; i<6; i++) cricket(Math.random()*500);
+  return { nodes, masterGain };
+}
+
+// Gentle ambient music (pentatonic melody)
+function createAmbientMusic() {
+  const ctx = getAudioCtx();
+  const masterGain = ctx.createGain();
+  const reverb = ctx.createConvolver();
+  masterGain.gain.value = 0.12;
+
+  // Simple reverb
+  const reverbBuffer = ctx.createBuffer(2, ctx.sampleRate*3, ctx.sampleRate);
+  for(let ch=0; ch<2; ch++){
+    const d = reverbBuffer.getChannelData(ch);
+    for(let i=0; i<d.length; i++) d[i] = (Math.random()*2-1) * Math.exp(-i/(ctx.sampleRate*0.8));
+  }
+  reverb.buffer = reverbBuffer;
+
+  const gainNode = ctx.createGain();
+  gainNode.gain.value = 0.4;
+  masterGain.connect(gainNode);
+  gainNode.connect(reverb);
+  reverb.connect(ctx.destination);
+  masterGain.connect(ctx.destination);
+
+  // Pentatonic scale notes (A minor pentatonic - serene feel)
+  const notes = [220, 261.6, 293.7, 349.2, 392, 440, 523.3, 587.3, 698.5];
+  const nodes = [];
+
+  let time = ctx.currentTime + 0.5;
+  const seq = [0,2,4,3,1,4,2,0, 5,4,3,5,4,2,1,0, 2,4,5,4,3,1,0,2];
+
+  function playNote(noteIndex, startTime, dur) {
+    const osc = ctx.createOscillator();
+    const osc2 = ctx.createOscillator();
+    const g = ctx.createGain();
+    const freq = notes[noteIndex % notes.length];
+
+    osc.type = 'sine';
+    osc.frequency.value = freq;
+    osc2.type = 'sine';
+    osc2.frequency.value = freq * 2.005; // slight detune
+
+    const g2 = ctx.createGain(); g2.gain.value = 0.15;
+    osc2.connect(g2); g2.connect(g);
+    osc.connect(g); g.connect(masterGain);
+
+    g.gain.setValueAtTime(0, startTime);
+    g.gain.linearRampToValueAtTime(0.25, startTime + 0.2);
+    g.gain.setValueAtTime(0.25, startTime + dur - 0.3);
+    g.gain.exponentialRampToValueAtTime(0.001, startTime + dur);
+
+    osc.start(startTime); osc.stop(startTime + dur + 0.1);
+    osc2.start(startTime); osc2.stop(startTime + dur + 0.1);
+    return [osc, osc2];
+  }
+
+  function scheduleMusic() {
+    let t = ctx.currentTime + 0.5;
+    for(let i=0; i<seq.length; i++) {
+      const dur = 0.8 + Math.random()*0.6;
+      playNote(seq[i], t, dur);
+      t += dur * 0.7;
+    }
+    // Schedule repeat
+    const repeatTimeout = setTimeout(() => {
+      if(musicOn) scheduleMusic();
+    }, (t - ctx.currentTime) * 1000 - 2000);
+    nodes.push(repeatTimeout);
+  }
+
+  scheduleMusic();
+  return { nodes, masterGain };
+}
+
+function toggleMusic() {
+  const btn = document.getElementById('btn-music');
+  if(!musicOn) {
+    musicOn = true;
+    musicNodes = createAmbientMusic();
+    btn.textContent = '🎵 抒情音樂 ON';
+    btn.classList.add('playing');
+  } else {
+    musicOn = false;
+    if(musicNodes.nodes) musicNodes.nodes.forEach(n => clearTimeout(n));
+    if(musicNodes.masterGain) musicNodes.masterGain.gain.setTargetAtTime(0, getAudioCtx().currentTime, 0.5);
+    btn.textContent = '🎵 抒情音樂 OFF';
+    btn.classList.remove('playing');
+  }
+}
+
+function toggleBirds() {
+  const btn = document.getElementById('btn-birds');
+  if(!birdOn) {
+    birdOn = true;
+    birdNodes = createBirdSound();
+    btn.textContent = '🐦 鳥鳴聲 ON';
+    btn.classList.add('playing');
+  } else {
+    birdOn = false;
+    birdNodes.forEach(n => clearTimeout(n));
+    btn.textContent = '🐦 鳥鳴聲 OFF';
+    btn.classList.remove('playing');
+  }
+}
+
+function toggleInsects() {
+  const btn = document.getElementById('btn-insects');
+  if(!insectOn) {
+    insectOn = true;
+    const result = createInsectSound();
+    insectNodes = result;
+    btn.textContent = '🦗 蟲鳴聲 ON';
+    btn.classList.add('playing');
+  } else {
+    insectOn = false;
+    if(insectNodes.nodes) insectNodes.nodes.forEach(n => clearTimeout(n));
+    if(insectNodes.masterGain) insectNodes.masterGain.gain.setTargetAtTime(0, getAudioCtx().currentTime, 0.3);
+    btn.textContent = '🦗 蟲鳴聲 OFF';
+    btn.classList.remove('playing');
+  }
+}
+
+/* ── SCROLL REVEAL ── */
+const revealEls = document.querySelectorAll('.reveal');
+const io = new IntersectionObserver((entries) => {
+  entries.forEach((e, i) => {
+    if(e.isIntersecting){
+      setTimeout(() => e.target.classList.add('visible'), i*80);
+    }
+  });
+}, { threshold:0.1 });
+revealEls.forEach(el => io.observe(el));
+
+/* ── PARALLAX on scroll ── */
+window.addEventListener('scroll', () => {
+  const scrollY = window.scrollY;
+  const heroBg = document.querySelector('.hero-bg-img');
+  if(heroBg) heroBg.style.transform = `scale(1.08) translateY(${scrollY*0.2}px)`;
+});
+</script>
+
+</body>
+</html>
